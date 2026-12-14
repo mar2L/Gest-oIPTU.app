@@ -6,7 +6,6 @@ function formatarMoeda(valor) {
     currency: "BRL",
   });
 }
-
 export default function Lancamentos({
   imoveis = [],
   lancamentos = [],
@@ -18,11 +17,9 @@ export default function Lancamentos({
   const [valor, setValor] = useState("350");
   const [situacao, setSituacao] = useState("Pago");
   const [enviando, setEnviando] = useState(false);
-
   async function handleSubmit(e) {
     e.preventDefault();
     if (!inscricao.trim() || enviando) return;
-
     setEnviando(true);
     try {
       await onRegistrarLancamento({
@@ -39,7 +36,6 @@ export default function Lancamentos({
       setEnviando(false);
     }
   }
-
   return (
     <div>
       <div className="page-header">
@@ -48,7 +44,6 @@ export default function Lancamentos({
           <p>Registe pagamentos de cotas únicas, parcelas e baixas de guias</p>
         </div>
       </div>
-
       <div className="card" style={{ marginBottom: "22px" }}>
         <h2 style={{ fontSize: "1.05rem", marginBottom: "12px" }}>
           Registar Lançamento / Baixa
@@ -71,7 +66,6 @@ export default function Lancamentos({
                 </option>
               ))}
             </datalist>
-
             <input
               type="text"
               className="input"
@@ -80,7 +74,6 @@ export default function Lancamentos({
               onChange={(e) => setReferencia(e.target.value)}
               required
             />
-
             <input
               type="number"
               min="0"
@@ -91,7 +84,6 @@ export default function Lancamentos({
               onChange={(e) => setValor(e.target.value)}
               required
             />
-
             <select
               className="select"
               value={situacao}
@@ -107,7 +99,6 @@ export default function Lancamentos({
           </button>
         </form>
       </div>
-
       <div className="card">
         <h2 style={{ fontSize: "1.05rem", marginBottom: "14px" }}>
           Histórico de Lançamentos ({lancamentos.length})

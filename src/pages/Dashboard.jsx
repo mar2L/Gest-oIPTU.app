@@ -4,7 +4,6 @@ function formatarMoeda(valor) {
     currency: "BRL",
   });
 }
-
 export default function Dashboard({
   modoVisual,
   usarSupabase,
@@ -22,13 +21,11 @@ export default function Dashboard({
   const imoveisPendentesOuAtrasados = imoveis.filter(
     (item) => item.status !== "Quitado"
   ).length;
-
   const fonteTexto = usarSupabase
     ? "ligado ao Supabase"
     : modoVisual
     ? "Modo Visual (guardado no navegador)"
     : "dados locais";
-
   return (
     <div>
       <div className="page-header">
@@ -40,33 +37,28 @@ export default function Dashboard({
           </p>
         </div>
       </div>
-
       <div className="grid-cards">
         <div className="card">
           <div className="stat-label">Imóveis Cadastrados</div>
           <div className="stat-value">{totalImoveis}</div>
           <div className="stat-hint">Atualiza ao adicionar ou remover</div>
         </div>
-
         <div className="card">
           <div className="stat-label">Total IPTU Anual</div>
           <div className="stat-value">{formatarMoeda(valorTotalAnual)}</div>
           <div className="stat-hint">Soma dos carnês cadastrados</div>
         </div>
-
         <div className="card">
           <div className="stat-label">Imóveis Quitados</div>
           <div className="stat-value">{imoveisQuitados}</div>
           <div className="stat-hint">Sem pendências no exercício</div>
         </div>
-
         <div className="card">
           <div className="stat-label">Pendentes / Em Atraso</div>
           <div className="stat-value">{imoveisPendentesOuAtrasados}</div>
           <div className="stat-hint">Aguardando baixa de pagamento</div>
         </div>
       </div>
-
       <div className="card">
         <h2 style={{ fontSize: "1.15rem", marginBottom: "14px" }}>
           Últimos Lançamentos & Guias ({lancamentos.length})

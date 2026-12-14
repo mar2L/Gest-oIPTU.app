@@ -4,11 +4,9 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Imoveis from "./pages/Imoveis";
 import Lancamentos from "./pages/Lancamentos";
-
 const VISUAL_MODE_KEY = "gestao_iptu_modo_visual";
 const IMOVEIS_STORAGE_KEY = "gestao_iptu_imoveis_v1";
 const LANCAMENTOS_STORAGE_KEY = "gestao_iptu_lancamentos_v1";
-
 const IMOVEIS_INICIAIS = [
   {
     id: 1,
@@ -35,7 +33,6 @@ const IMOVEIS_INICIAIS = [
     status: "Em Atraso",
   },
 ];
-
 const LANCAMENTOS_INICIAIS = [
   {
     id: 1,
@@ -54,7 +51,6 @@ const LANCAMENTOS_INICIAIS = [
     data_label: "Hoje",
   },
 ];
-
 function lerStorage(chave, fallback) {
   try {
     const bruto = localStorage.getItem(chave);
@@ -65,19 +61,15 @@ function lerStorage(chave, fallback) {
     return fallback;
   }
 }
-
 function salvarStorage(chave, valor) {
   try {
     localStorage.setItem(chave, JSON.stringify(valor));
   } catch {
-    // ignora erro de storage
   }
 }
-
 export default function App() {
   const [session, setSession] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
-
   const [modoVisual, setModoVisual] = useState(() => {
     try {
       return localStorage.getItem(VISUAL_MODE_KEY) === "true";
@@ -85,7 +77,6 @@ export default function App() {
       return false;
     }
   });
-
   const [abaAtiva, setAbaAtiva] = useState("dashboard");
   const [imoveis, setImoveis] = useState(() =>
     lerStorage(IMOVEIS_STORAGE_KEY, IMOVEIS_INICIAIS)
@@ -94,17 +85,13 @@ export default function App() {
     lerStorage(LANCAMENTOS_STORAGE_KEY, LANCAMENTOS_INICIAIS)
   );
   const [carregandoDados, setCarregandoDados] = useState(false);
-
   const usarSupabase = Boolean(session && !modoVisual && supabase);
-
   useEffect(() => {
     let ativo = true;
-
     if (!supabase) {
       setCheckingAuth(false);
       return;
     }
-
     async function verificarSessao() {
       try {
         const { data, error } = await supabase.auth.getSession();
@@ -118,9 +105,7 @@ export default function App() {
         if (ativo) setCheckingAuth(false);
       }
     }
-
     verificarSessao();
-
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_event, novaSessao) => {
         if (ativo) {
@@ -128,18 +113,14 @@ export default function App() {
         }
       }
     );
-
     return () => {
       ativo = false;
       listener?.subscription?.unsubscribe();
     };
   }, []);
-
   useEffect(() => {
     if (!session && !modoVisual) return;
-
     let ativo = true;
-
     async function carregarDados() {
       if (!usarSupabase) {
         setImoveis(lerStorage(IMOVEIS_STORAGE_KEY, IMOVEIS_INICIAIS));
@@ -148,7 +129,6 @@ export default function App() {
         );
         return;
       }
-
       setCarregandoDados(true);
       try {
         const [resImoveis, resLancamentos] = await Promise.all([
@@ -161,10 +141,8 @@ export default function App() {
             .select("id, inscricao, referencia, valor, situacao, data_label")
             .order("id", { ascending: false }),
         ]);
-
         if (resImoveis.error) throw resImoveis.error;
         if (resLancamentos.error) throw resLancamentos.error;
-
         if (ativo) {
           setImoveis(resImoveis.data ?? []);
           setLancamentos(resLancamentos.data ?? []);
@@ -175,14 +153,11 @@ export default function App() {
         if (ativo) setCarregandoDados(false);
       }
     }
-
     carregarDados();
-
     return () => {
       ativo = false;
     };
   }, [session, modoVisual, usarSupabase]);
-
   async function adicionarImovel({
     inscricao,
     endereco,
@@ -198,7 +173,6 @@ export default function App() {
       valor_anual: Number(valor_anual) || 0,
       status: status || "Pendente",
     };
-
     if (usarSupabase) {
       const { data, error } = await supabase
         .from("imoveis")
@@ -211,23 +185,19 @@ export default function App() {
         })
         .select("id, inscricao, endereco, proprietario, valor_anual, status")
         .single();
-
       if (error) {
         console.error("Erro ao guardar imóvel:", error);
         return;
       }
-
       setImoveis((prev) => [data, ...prev]);
       return;
     }
-
     setImoveis((prev) => {
       const atualizado = [novoItem, ...prev];
       salvarStorage(IMOVEIS_STORAGE_KEY, atualizado);
       return atualizado;
     });
   }
-
   async function removerImovel(id) {
     if (usarSupabase) {
       const { error } = await supabase.from("imoveis").delete().eq("id", id);
@@ -238,14 +208,12 @@ export default function App() {
       setImoveis((prev) => prev.filter((item) => item.id !== id));
       return;
     }
-
     setImoveis((prev) => {
       const atualizado = prev.filter((item) => item.id !== id);
       salvarStorage(IMOVEIS_STORAGE_KEY, atualizado);
       return atualizado;
     });
   }
-
   async function registrarLancamento({
     inscricao,
     referencia,
@@ -261,14 +229,12 @@ export default function App() {
       situacao: situacao || "Pago",
       data_label: "Agora",
     };
-
     const novoStatusImovel =
       situacao === "Pago"
         ? "Quitado"
         : situacao === "Atrasado"
         ? "Em Atraso"
         : "Pendente";
-
     if (usarSupabase) {
       const { data, error } = await supabase
         .from("lancamentos_iptu")
@@ -281,14 +247,11 @@ export default function App() {
         })
         .select("id, inscricao, referencia, valor, situacao, data_label")
         .single();
-
       if (error) {
         console.error("Erro ao registar lançamento:", error);
         return;
       }
-
       setLancamentos((prev) => [data, ...prev]);
-
       const alvo = imoveis.find(
         (item) =>
           item.inscricao.toLowerCase() === inscricaoLimpa.toLowerCase()
@@ -298,7 +261,6 @@ export default function App() {
           .from("imoveis")
           .update({ status: novoStatusImovel })
           .eq("id", alvo.id);
-
         setImoveis((prev) =>
           prev.map((item) =>
             item.id === alvo.id ? { ...item, status: novoStatusImovel } : item
@@ -307,13 +269,11 @@ export default function App() {
       }
       return;
     }
-
     setLancamentos((prev) => {
       const atualizado = [novoLancamento, ...prev];
       salvarStorage(LANCAMENTOS_STORAGE_KEY, atualizado);
       return atualizado;
     });
-
     setImoveis((prev) => {
       const atualizado = prev.map((item) =>
         item.inscricao.toLowerCase() === inscricaoLimpa.toLowerCase()
@@ -324,7 +284,6 @@ export default function App() {
       return atualizado;
     });
   }
-
   async function removerLancamento(id) {
     if (usarSupabase) {
       const { error } = await supabase
@@ -338,45 +297,36 @@ export default function App() {
       setLancamentos((prev) => prev.filter((item) => item.id !== id));
       return;
     }
-
     setLancamentos((prev) => {
       const atualizado = prev.filter((item) => item.id !== id);
       salvarStorage(LANCAMENTOS_STORAGE_KEY, atualizado);
       return atualizado;
     });
   }
-
   function ativarModoVisual() {
     try {
       localStorage.setItem(VISUAL_MODE_KEY, "true");
     } catch {
-      // ignora erro de storage
     }
     setModoVisual(true);
   }
-
   async function sair() {
     try {
       localStorage.removeItem(VISUAL_MODE_KEY);
     } catch {
-      // ignora erro de storage
     }
     setModoVisual(false);
-
     if (supabase && session) {
       await supabase.auth.signOut();
     }
     setSession(null);
   }
-
   if (checkingAuth) {
     return <div className="loading-screen">A carregar sistema IPTU...</div>;
   }
-
   if (!session && !modoVisual) {
     return <Login onEntrarModoVisual={ativarModoVisual} />;
   }
-
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -388,7 +338,6 @@ export default function App() {
               <div className="brand-sub">Imóveis & Tributos</div>
             </div>
           </div>
-
           <nav className="nav-list">
             <button
               className={`nav-btn ${abaAtiva === "dashboard" ? "active" : ""}`}
@@ -412,7 +361,6 @@ export default function App() {
             </button>
           </nav>
         </div>
-
         <div className="sidebar-footer">
           <div className="mode-pill">
             {modoVisual
@@ -426,7 +374,6 @@ export default function App() {
           </button>
         </div>
       </aside>
-
       <main className="main-area">
         {carregandoDados && (
           <div
@@ -440,7 +387,6 @@ export default function App() {
             A sincronizar dados com o Supabase...
           </div>
         )}
-
         {abaAtiva === "dashboard" && (
           <Dashboard
             modoVisual={modoVisual}

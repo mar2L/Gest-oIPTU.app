@@ -6,7 +6,6 @@ function formatarMoeda(valor) {
     currency: "BRL",
   });
 }
-
 export default function Imoveis({
   imoveis = [],
   onAdicionarImovel,
@@ -19,11 +18,9 @@ export default function Imoveis({
   const [valorAnual, setValorAnual] = useState("1450");
   const [status, setStatus] = useState("Pendente");
   const [enviando, setEnviando] = useState(false);
-
   async function handleSubmit(e) {
     e.preventDefault();
     if (!inscricao.trim() || !endereco.trim() || enviando) return;
-
     setEnviando(true);
     try {
       await onAdicionarImovel({
@@ -42,14 +39,12 @@ export default function Imoveis({
       setEnviando(false);
     }
   }
-
   const filtrados = imoveis.filter(
     (item) =>
       item.inscricao.toLowerCase().includes(busca.toLowerCase()) ||
       item.endereco.toLowerCase().includes(busca.toLowerCase()) ||
       (item.proprietario || "").toLowerCase().includes(busca.toLowerCase())
   );
-
   return (
     <div>
       <div className="page-header">
@@ -58,7 +53,6 @@ export default function Imoveis({
           <p>Inscrições imobiliárias, contribuintes e valor anual de IPTU</p>
         </div>
       </div>
-
       <div className="card" style={{ marginBottom: "22px" }}>
         <h2 style={{ fontSize: "1.05rem", marginBottom: "12px" }}>
           Novo Imóvel
@@ -113,7 +107,6 @@ export default function Imoveis({
           </button>
         </form>
       </div>
-
       <div className="card">
         <div
           style={{
@@ -137,7 +130,6 @@ export default function Imoveis({
             onChange={(e) => setBusca(e.target.value)}
           />
         </div>
-
         <div className="table-wrap">
           <table>
             <thead>
